@@ -1,0 +1,116 @@
+{
+  "id": "doe-paint-adhesion",
+  "version": "1.0.0",
+  "metadata": {
+    "title": "Paint Adhesion 2² Factorial Experiment",
+    "topic": "doe",
+    "difficulty": "intermediate",
+    "estimatedMinutes": 15,
+    "learningObjectives": [
+      "Identify main effects and interactions in a 2^k factorial design",
+      "Calculate effect estimates from a design matrix",
+      "Interpret which factors drive the response and recommend operating conditions"
+    ],
+    "parentSlideRef": "Analytic Methods — Design of Experiment module"
+  },
+  "context": {
+    "narrative": "A manufacturing engineer on an automotive paint line suspects that two process parameters — oven temperature and spray speed — affect the adhesion strength of the paint coating. She runs a full 2² factorial experiment (4 runs), testing each factor at two levels. Each run is performed in random order to guard against lurking variables.",
+    "engineeringSystem": "Automotive paint application line",
+    "problemStatement": "Using the 2² factorial data below: (1) Identify which factors and/or their interaction appear significant, (2) estimate the main effects and interaction effect, and (3) recommend the operating conditions that maximize adhesion strength."
+  },
+  "dataset": {
+    "description": "Full 2² factorial design. Temperature: Low = 60°C, High = 80°C. Spray Speed: Low = 0.5 m/min, High = 1.5 m/min.",
+    "format": "table",
+    "columns": [
+      { "name": "Run",         "unit": "",      "role": "covariate" },
+      { "name": "Temperature", "unit": "°C",    "role": "factor" },
+      { "name": "SpraySpeed",  "unit": "m/min", "role": "factor" },
+      { "name": "Adhesion",    "unit": "MPa",   "role": "response" }
+    ],
+    "rows": [
+      { "Run": 1, "Temperature": 60, "SpraySpeed": 0.5, "Adhesion": 7.2 },
+      { "Run": 2, "Temperature": 80, "SpraySpeed": 0.5, "Adhesion": 9.1 },
+      { "Run": 3, "Temperature": 60, "SpraySpeed": 1.5, "Adhesion": 6.8 },
+      { "Run": 4, "Temperature": 80, "SpraySpeed": 1.5, "Adhesion": 10.3 }
+    ],
+    "notes": "Runs performed in randomized order. Adhesion measured 24 h after cure."
+  },
+  "expectedReasoning": {
+    "steps": [
+      {
+        "stepNumber": 1,
+        "description": "Assign coded levels: Temperature Low = −1, High = +1; SpraySpeed Low = −1, High = +1.",
+        "keyInsight": "Coded levels allow direct comparison of effect magnitudes."
+      },
+      {
+        "stepNumber": 2,
+        "description": "Calculate the main effect of Temperature: average response at high Temperature minus average at low Temperature = ((9.1 + 10.3)/2) − ((7.2 + 6.8)/2) = 9.7 − 7.0 = 2.7 MPa.",
+        "keyInsight": "Temperature has a large positive main effect."
+      },
+      {
+        "stepNumber": 3,
+        "description": "Calculate the main effect of SpraySpeed: ((6.8 + 10.3)/2) − ((7.2 + 9.1)/2) = 8.55 − 8.15 = 0.4 MPa.",
+        "keyInsight": "SpraySpeed has a small positive main effect."
+      },
+      {
+        "stepNumber": 4,
+        "description": "Calculate the Temperature × SpraySpeed interaction: ((7.2 + 10.3)/2) − ((9.1 + 6.8)/2) = 8.75 − 7.95 = 0.8 MPa.",
+        "keyInsight": "There is a modest interaction: high spray speed amplifies the benefit of high temperature."
+      },
+      {
+        "stepNumber": 5,
+        "description": "Rank effects: Temperature (2.7) > Interaction (0.8) > SpraySpeed (0.4).",
+        "keyInsight": "Temperature is the dominant factor by a wide margin."
+      }
+    ],
+    "correctConclusion": "Set Temperature to 80°C (the dominant factor) and SpraySpeed to 1.5 m/min (slightly higher response at high temperature due to interaction). Expected adhesion ≈ 10.3 MPa."
+  },
+  "rubric": {
+    "criteria": [
+      {
+        "id": "identifies-design-type",
+        "label": "Recognizes the design structure",
+        "weight": 0.15,
+        "exemplarCorrect": "Correctly identifies this as a 2² full factorial design with 2 factors each at 2 levels, giving 4 runs.",
+        "exemplarPartial": "Mentions factorial design but does not specify 2² or the number of factors/levels.",
+        "commonMisconceptions": ["Confusing a 2² design with a one-factor-at-a-time experiment", "Not recognizing that all factor combinations are tested"]
+      },
+      {
+        "id": "calculates-main-effects",
+        "label": "Correctly calculates main effects",
+        "weight": 0.30,
+        "exemplarCorrect": "Temperature main effect = 2.7 MPa; SpraySpeed main effect = 0.4 MPa, with correct arithmetic shown.",
+        "exemplarPartial": "Correct method but arithmetic error; or identifies Temperature as larger without computing the exact values.",
+        "commonMisconceptions": ["Averaging all four responses instead of separating by factor level", "Forgetting to divide by 2 when averaging"]
+      },
+      {
+        "id": "identifies-interaction",
+        "label": "Identifies and interprets the interaction",
+        "weight": 0.25,
+        "exemplarCorrect": "Calculates the AxB interaction as 0.8 MPa and notes that high temperature combined with high spray speed yields the best result.",
+        "exemplarPartial": "Mentions interaction exists but does not calculate or interpret its direction.",
+        "commonMisconceptions": ["Ignoring the interaction entirely", "Assuming SpraySpeed has no effect because the main effect is small, without checking the interaction"]
+      },
+      {
+        "id": "recommends-conditions",
+        "label": "Recommends correct operating conditions with justification",
+        "weight": 0.30,
+        "exemplarCorrect": "Recommends Temperature = 80°C and SpraySpeed = 1.5 m/min, citing both the dominant main effect of Temperature and the positive interaction.",
+        "exemplarPartial": "Recommends high temperature but does not justify spray speed selection or ignores interaction.",
+        "commonMisconceptions": ["Recommending low spray speed because its main effect is smaller, ignoring the interaction", "Not connecting factor levels to specific data values"]
+      }
+    ]
+  },
+  "socraticFollowUps": [
+    {
+      "triggerCriteria": "Learner did not compute or mention the interaction effect",
+      "question": "You identified the main effects of Temperature and SpraySpeed — now look at the data more carefully: does the effect of SpraySpeed appear to be the same at both temperature levels, or does it change? What does that tell you?",
+      "hint": "Compare the difference in Adhesion when SpraySpeed changes from low to high, once at Temperature = 60°C and once at Temperature = 80°C. If those differences are not equal, an interaction is present."
+    },
+    {
+      "triggerCriteria": "Learner recommended high temperature but justified spray speed incorrectly",
+      "question": "You selected the right temperature. For SpraySpeed — at which temperature level does increasing SpraySpeed improve adhesion the most? Does that change your recommendation?",
+      "hint": "At 60°C: Adhesion goes from 7.2 to 6.8 (decreases slightly). At 80°C: it goes from 9.1 to 10.3 (increases). The benefit of high SpraySpeed depends on temperature level."
+    }
+  ]
+}

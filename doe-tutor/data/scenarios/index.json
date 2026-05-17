@@ -1,0 +1,26 @@
+[
+  {
+    "id": "doe-paint-adhesion",
+    "title": "Paint Adhesion 2² Factorial Experiment",
+    "topic": "doe",
+    "difficulty": "intermediate",
+    "estimatedMinutes": 15,
+    "learningObjectives": [
+      "Identify main effects and interactions in a 2^k factorial design",
+      "Calculate effect estimates from a design matrix",
+      "Interpret which factors drive the response"
+    ]
+  },
+  {
+    "id": "trend-removal-sensor",
+    "title": "Sensor Drift Trend Removal",
+    "topic": "trend-removal",
+    "difficulty": "beginner",
+    "estimatedMinutes": 10,
+    "learningObjectives": [
+      "Identify linear trend in time-series measurement data",
+      "Explain why trend must be removed before analysis",
+      "Recommend a detrending approach"
+    ]
+  }
+]

@@ -1,0 +1,103 @@
+{
+  "id": "trend-removal-sensor",
+  "version": "1.0.0",
+  "metadata": {
+    "title": "Sensor Drift Trend Removal",
+    "topic": "trend-removal",
+    "difficulty": "beginner",
+    "estimatedMinutes": 10,
+    "learningObjectives": [
+      "Identify linear trend in time-series measurement data",
+      "Explain why trend must be removed before drawing conclusions about process variation",
+      "Recommend a detrending approach appropriate to the data pattern"
+    ],
+    "parentSlideRef": "Analytic Methods — Trend Removal module"
+  },
+  "context": {
+    "narrative": "A test engineer is monitoring the output voltage of a pressure sensor during a 10-hour calibration run. The sensor should ideally read a constant 5.00 V when exposed to a fixed reference pressure. However, as the data below shows, the readings are not constant — they drift upward over time. The engineer needs to determine whether the apparent variation is real process noise or an artifact of sensor drift before reporting the measurement system's capability.",
+    "engineeringSystem": "Pressure sensor calibration test bench",
+    "problemStatement": "Review the voltage readings below. (1) Describe the pattern you observe. (2) Explain why this pattern is a problem for analysis. (3) Recommend what the engineer should do before analyzing the measurement variation."
+  },
+  "dataset": {
+    "description": "Sensor output voltage measured once per hour at a fixed reference pressure (5.00 V nominal).",
+    "format": "time-series",
+    "columns": [
+      { "name": "Hour",    "unit": "h",  "role": "covariate" },
+      { "name": "Voltage", "unit": "V",  "role": "response" }
+    ],
+    "rows": [
+      { "Hour": 0,  "Voltage": 4.98 },
+      { "Hour": 1,  "Voltage": 5.02 },
+      { "Hour": 2,  "Voltage": 5.07 },
+      { "Hour": 3,  "Voltage": 5.09 },
+      { "Hour": 4,  "Voltage": 5.14 },
+      { "Hour": 5,  "Voltage": 5.18 },
+      { "Hour": 6,  "Voltage": 5.21 },
+      { "Hour": 7,  "Voltage": 5.25 },
+      { "Hour": 8,  "Voltage": 5.29 },
+      { "Hour": 9,  "Voltage": 5.33 },
+      { "Hour": 10, "Voltage": 5.37 }
+    ],
+    "notes": "All readings taken at the same fixed reference pressure. No intentional changes to the process during this run."
+  },
+  "expectedReasoning": {
+    "steps": [
+      {
+        "stepNumber": 1,
+        "description": "Observe that voltage increases steadily from ~4.98 V to ~5.37 V over 10 hours — a consistent upward linear drift of approximately 0.039 V/h.",
+        "keyInsight": "The pattern is a monotonic linear trend, not random noise."
+      },
+      {
+        "stepNumber": 2,
+        "description": "Recognize that this trend inflates the apparent variation in the data: the range is 0.39 V, but most of that is deterministic drift rather than random measurement noise.",
+        "keyInsight": "If trend is not removed, variation metrics (std dev, Cpk) will be biased upward and misleading."
+      },
+      {
+        "stepNumber": 3,
+        "description": "Recommend fitting a linear regression line to the time-voltage data (Voltage ~ Hour) and subtracting the trend (the fitted values) from the raw readings to obtain detrended residuals.",
+        "keyInsight": "Analyzing the residuals after trend removal reveals the true random measurement variation."
+      }
+    ],
+    "correctConclusion": "Fit a least-squares line to the data, subtract it to obtain detrended residuals, then analyze the residuals for measurement system capability. Simultaneously investigate the root cause of the sensor drift (e.g., thermal warm-up)."
+  },
+  "rubric": {
+    "criteria": [
+      {
+        "id": "identifies-trend",
+        "label": "Correctly identifies and describes the trend",
+        "weight": 0.30,
+        "exemplarCorrect": "Describes a consistent upward linear drift in voltage over time; notes the approximate rate (~0.039 V/h) or total drift (~0.39 V).",
+        "exemplarPartial": "Notices that readings go up but does not characterize it as a linear trend or estimate its magnitude.",
+        "commonMisconceptions": ["Attributing the increase to random noise or process variation rather than a systematic drift"]
+      },
+      {
+        "id": "explains-problem",
+        "label": "Explains why trend is problematic for analysis",
+        "weight": 0.35,
+        "exemplarCorrect": "States that the trend inflates apparent variation, causing statistics like standard deviation or Cp/Cpk to overestimate measurement noise, leading to incorrect conclusions about sensor capability.",
+        "exemplarPartial": "Says the data is 'biased' or 'not reliable' without explaining the specific effect on variation metrics.",
+        "commonMisconceptions": ["Thinking the trend simply needs to be 'adjusted' without explaining why it affects variation", "Confusing mean shift with inflated variance"]
+      },
+      {
+        "id": "recommends-detrending",
+        "label": "Recommends an appropriate detrending method",
+        "weight": 0.35,
+        "exemplarCorrect": "Recommends fitting a linear regression (Voltage ~ Hour) and analyzing the residuals; optionally mentions investigating the physical cause of drift.",
+        "exemplarPartial": "Suggests removing the trend but does not specify linear regression or residuals; or recommends a method without explaining how to proceed afterward.",
+        "commonMisconceptions": ["Recommending simply subtracting the mean (removes mean shift but not trend)", "Suggesting data should be discarded rather than detrended"]
+      }
+    ]
+  },
+  "socraticFollowUps": [
+    {
+      "triggerCriteria": "Learner identified the trend but did not explain its impact on variation metrics",
+      "question": "You spotted that the voltage drifts upward — good. Now imagine you calculated the standard deviation of these 11 readings without doing anything about the trend. Would that standard deviation accurately reflect the sensor's random noise? Why or why not?",
+      "hint": "Think about what a standard deviation measures: the spread of data around the mean. If the data has a trend, the values are spread out partly because of the trend itself, not just random noise."
+    },
+    {
+      "triggerCriteria": "Learner recommended removing trend but did not specify regression residuals",
+      "question": "You're right that the trend needs to be removed. What's the specific mathematical step that gives you a set of residuals to analyze — and why use residuals rather than the raw data minus its mean?",
+      "hint": "Fit a line: Voltage = a + b × Hour using least squares. The residuals are (Voltage − fitted value) for each hour. Subtracting just the mean would remove the average offset but leave the slope intact."
+    }
+  ]
+}
